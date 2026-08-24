@@ -6,8 +6,11 @@ import aiohttp
 import os
 from os import listdir
 from os.path import isfile, join
-from PIL import Image
+from PIL import Image, ImageFile
 import imageio
+import asyncio
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 _KVN_LOCAL_IP:str = "http://192.168.0.230"
 
@@ -71,6 +74,9 @@ class KevinCog(commands.Cog):
             images.append(imageio.imread(name))
         imageio.mimsave("misc/kevin/kevin.gif", images, format="GIF-FI", loop=0)
 
+    async def _error(self, msg:str, interaction:dc.Interaction):
+        await interaction.followup.send(f"{msg} Here's the previous Kevin photo.", file=self._most_recent_kevin())
+
     @app_commands.command(name="kevin", description="Get Kevin's current status.")
     async def kevin(self, interaction: dc.Interaction):
         
@@ -84,7 +90,7 @@ class KevinCog(commands.Cog):
                     #print(f"Got reply for Kevin on user {interaction.user.name}, HTTP {result.status}")
 
                     if result.status != 200:
-                        await interaction.followup.send(f"HTTP {result.status}. Here's the previous Kevin photo.", file=self._most_recent_kevin())
+                        await self._error(f"HTTP {result.status}.")
                         return
 
                     filename: str = self._kevin_fname()
@@ -101,9 +107,11 @@ class KevinCog(commands.Cog):
                     self._shots_cleanup()
 
         except aiohttp.ClientConnectionError:
-            await interaction.followup.send("Connection aborted -- the WiFi probably disconnected again. Here's the previous Kevin photo.", file=self._most_recent_kevin())
+            await self._error("Connection aborted -- the WiFi probably disconnected again.")
         except aiohttp.ServerTimeoutError:
-            await interaction.followup.send("Request timed out after 1 minute. Here's the previous Kevin photo.", file=self._most_recent_kevin())
+            await self._error("Request timed out after 1 minute.")
+        except asyncio.TimeoutError:
+            await self._error("Timeout problem.")
 
     @app_commands.command(name="kevin_animated", description="Get a gif of the last few shots of Kevin.")
     async def gif(self, interaction: dc.Interaction):
