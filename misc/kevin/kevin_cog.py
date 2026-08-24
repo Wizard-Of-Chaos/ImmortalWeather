@@ -46,7 +46,7 @@ class KevinCog(commands.Cog):
 
     def _flip_image(self, fname):
         img = Image.open(fname)
-        final = img.transpose(method=Image.Transpose.FLIP_LEFT_RIGHT)
+        final = img.transpose(method=Image.Transpose.FLIP_TOP_BOTTOM)
         img.close()
         final.save(fname)
         final.close()
@@ -96,7 +96,7 @@ class KevinCog(commands.Cog):
                                 break
                             kevin.write(content)
                         kevin.close()
-                    #self._flip_image(filename)
+                    self._flip_image(filename)
                     await interaction.followup.send(file=dc.File(filename))
                     self._shots_cleanup()
 
