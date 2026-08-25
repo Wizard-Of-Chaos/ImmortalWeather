@@ -17,9 +17,13 @@ import requests
 import user_reg as urg
 #glgglrrrogglglghglhghlh
 import gargoyle_consts as gargle
+import sys
 
 prefix: str = "!!"
 token_str: str = "token.txt"
+alt_token_str: str = "token_alt.txt"
+
+is_test_acct:bool = False
 
 _GOOD_OPTIONS:list[str] = [
     "Yes.",
@@ -58,7 +62,7 @@ class Bot(commands.Bot):
     async def setup_hook(self):
         self.tree.copy_global_to(guild=dc.Object(id=132689675981684736))
         await self.tree.sync(guild=dc.Object(id=132689675981684736))
-        if token_str != "token_alt.txt":
+        if not is_test_acct:
             self.tree.copy_global_to(guild=dc.Object(id=488537187374333962))
             await self.tree.sync(guild=dc.Object(id=488537187374333962))
     
@@ -189,9 +193,16 @@ async def moron_unreg(ctx: ctx, disc_id:str):
 #######################################################################################################
 
 def get_token() -> str:
-    with open(token_str, 'r') as tok:
+    tok = token_str
+    if is_test_acct:
+        tok = alt_token_str
+    print(f"using {tok}")
+    with open(tok, 'r') as tok:
         token = tok.readline()
         return token
 
 if __name__ == "__main__":
+    if len(sys.argv) >= 2:
+        if sys.argv[1] == 'dev':
+            is_test_acct = True
     bot.run(get_token())
