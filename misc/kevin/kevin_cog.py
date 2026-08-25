@@ -59,11 +59,15 @@ class KevinCog(commands.Cog):
         files = self._get_kevin_files()
         ct:int = 0
         for file in files:
-            img = Image.open(file)
-            img = img.resize((400,300))
-            img.save(f"{folder}/{ct}.jpg")
-            img.close()
-            ct += 1
+            try:
+                img = Image.open(file)
+                img = img.resize((400,300))
+                img.save(f"{folder}/{ct}.jpg")
+                img.close()
+                ct += 1
+            except Image.UnidentifiedImageError:
+                print(f"img {file} failed to load")
+                continue
         names = [f for f in listdir(folder) if isfile(join(folder, f))]
         giffiles:list[str] = []
         for name in names:
