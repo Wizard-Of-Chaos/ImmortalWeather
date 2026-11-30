@@ -5,7 +5,7 @@ from discord.ext.commands import Context as ctx
 from discord import app_commands
 
 from submen.subman_cog import SubmanCog
-from deadlock.deadlock_cog import DeadlockCog
+#from deadlock.deadlock_cog import DeadlockCog
 from misc.dinner.dinner_cog import DinnerCog
 from misc.kevin.kevin_cog import KevinCog
 
@@ -49,6 +49,15 @@ _GOOD_OPTIONS:list[str] = [
     "Finally!",
     "Oh, thank God.",
     "Hey what's up bruh, I just want you to know, I'm also drinking a Wizardbrau right now, and I just want to let you know man you can just drink that shit and smoke a Black and Mild and just chill the fuck out dude. because I'm gonna tell you right now, me and my friends are gonna rip all your fuckin' limbs off your body, and we're gonna fuckin' shove dead animals down your throat until your fuckin' stomach explodes and then we're all gonna piss on you and light you on fire. Alright, so thanks for making that post, but we're basically gonna torture and kill you now."
+]
+
+_RYAN_STFU:list[str] = [
+    "In the future, please read the entire post before fire reacting.",
+    "Knock that shit off!",
+    "STOP",
+    "You know what you did!",
+    "READ THE FUCKING POST",
+    "STOP FIRE REACTING EVERY MESSAGE YOU SEE"
 ] 
 
 class Bot(commands.Bot):
@@ -72,13 +81,24 @@ class Bot(commands.Bot):
         if "is this good" in message.content.lower() or "is this true" in message.content.lower():
             await message.channel.send(random.choice(_GOOD_OPTIONS), mention_author=True)
 
+    async def on_reaction_add(self, reaction:dc.Reaction, user:dc.User):
+        if reaction.count != 1:
+            return
+        if user.id != gargle.RYAN_DC_ID:
+            return
+
+        if reaction.emoji in gargle.RYAN_EMOJI_BANLIST or str(reaction.emoji) == "<:inversefire:1447437851062042706>" or str(reaction.emoji) == "<:InverseFire:1438949995158962217>":
+            await reaction.message.remove_reaction(reaction.emoji, user)
+            await reaction.message.channel.send(f"{user.mention} {random.choice(_RYAN_STFU)}")
+
 intents = dc.Intents.default()
 intents.message_content = True
+intents.reactions = True
 bot = Bot(intents=intents)
 
 @bot.event
 async def on_ready():
-    await bot.add_cog(DeadlockCog(bot))
+    #await bot.add_cog(DeadlockCog(bot))
     await bot.add_cog(DinnerCog(bot, 'misc/storage/dinner.json'))
     await bot.add_cog(KevinCog(bot))
     print("Cogs initialized. Engaging setup hook...")
