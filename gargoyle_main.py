@@ -58,6 +58,7 @@ _RYAN_STFU:list[str] = [
     "You know what you did!",
     "READ THE FUCKING POST",
     "STOP FIRE REACTING EVERY MESSAGE YOU SEE"
+    "There is no WAY you read that."
 ] 
 
 class Bot(commands.Bot):
