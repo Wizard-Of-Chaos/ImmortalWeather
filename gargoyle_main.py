@@ -57,7 +57,7 @@ _RYAN_STFU:list[str] = [
     "STOP",
     "You know what you did!",
     "READ THE FUCKING POST",
-    "STOP FIRE REACTING EVERY MESSAGE YOU SEE"
+    "STOP FIRE REACTING EVERY MESSAGE YOU SEE",
     "There is no WAY you read that."
 ] 
 
