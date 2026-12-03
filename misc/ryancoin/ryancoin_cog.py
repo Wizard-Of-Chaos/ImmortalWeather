@@ -116,7 +116,7 @@ class RyancoinCog(commands.Cog):
 
     async def ryancoin_react_check(self, reaction:dc.Reaction, user:dc.User):
         if reaction.message.author.id == gargle.RYAN_DC_ID:
-            if user.id != gargle.RYAN_DC_ID and str(reaction.emoji) in self.get_banned_emotes():
+            if user.id != gargle.RYAN_DC_ID and (str(reaction.emoji) in self.get_banned_emotes()):
                 #if it's a ryan post, and people fire react it, he gets money
                 self.add_funds(gargle.RYAN_DC_ID, 1.0)
                 return
