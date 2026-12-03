@@ -160,6 +160,11 @@ class RyancoinCog(commands.Cog):
         await interaction.response.send_message(f"Your current balance is **{self.get_balance(interaction.user.id)}** ryancoin.")
 
 
+    @ryancoin.command(name="ryanbalance", description="Check Ryan's account.")
+    async def ryanbalance(self, interaction: dc.Interaction):
+        await interaction.response.send_message(f"Ryan's current balance is **{self.get_balance(gargle.RYAN_DC_ID)}** ryancoin.")
+
+
     @ryancoin.command(
         name="transfer", 
         description="Give ryancoins to someone else."
