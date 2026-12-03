@@ -24,7 +24,7 @@ prefix: str = "!!"
 token_str: str = "token.txt"
 alt_token_str: str = "token_alt.txt"
 
-is_test_acct:bool = True
+is_test_acct:bool = False
 
 _GOOD_OPTIONS:list[str] = [
     "Yes.",
