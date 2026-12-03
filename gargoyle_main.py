@@ -82,7 +82,7 @@ class Bot(commands.Bot):
         if "is this good" in message.content.lower() or "is this true" in message.content.lower():
             await message.channel.send(random.choice(_GOOD_OPTIONS), mention_author=True)
 
-        if message.author == gargle.RYAN_DC_ID:
+        if message.author.id == gargle.RYAN_DC_ID:
             if "fire react" in message.content.lower():
                 await message.channel.send(f"{message.author.mention} {random.choice(_RYAN_STFU)}")
                 await message.delete()
