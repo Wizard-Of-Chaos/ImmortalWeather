@@ -1,0 +1,34 @@
+{
+    "ryancoin_react_cost": 2.0,
+    "ryancoin_emote_ban_cost": 500.0,
+    "ryancoin_react_scaling_cost": 0.25,
+    "ryancoin_emote_scaling_cost": 100.0,
+    "ryan_dailies": [],
+    "banned_emotes": [
+        "\ud83d\udd25",
+        "\ud83d\udc8e",
+        "\ud83d\udde3\ufe0f",
+        "\ud83c\udf41",
+        "\ud83c\uddeb",
+        "<:inversefire:1447437851062042706>",
+        "<:InverseFire:1438949995158962217>"
+    ],
+    "customers": {
+        "338881173268987904": {
+            "ryancoin": 0.0,
+            "portfolio": []
+        },
+        "125433170047795200": {
+            "ryancoin": 0.0,
+            "portfolio": []
+        },
+        "144608604610232320": {
+            "ryancoin": 0.0,
+            "portfolio": []
+        },
+        "643534536734670858": {
+            "ryancoin": 0.0,
+            "portfolio": []
+        }
+    }
+}

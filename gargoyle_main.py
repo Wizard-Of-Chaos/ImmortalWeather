@@ -8,6 +8,7 @@ from submen.subman_cog import SubmanCog
 #from deadlock.deadlock_cog import DeadlockCog
 from misc.dinner.dinner_cog import DinnerCog
 from misc.kevin.kevin_cog import KevinCog
+from misc.ryancoin.ryancoin_cog import RyancoinCog
 
 from datetime import datetime, timezone
 import random
@@ -23,7 +24,7 @@ prefix: str = "!!"
 token_str: str = "token.txt"
 alt_token_str: str = "token_alt.txt"
 
-is_test_acct:bool = False
+is_test_acct:bool = True
 
 _GOOD_OPTIONS:list[str] = [
     "Yes.",
@@ -82,20 +83,15 @@ class Bot(commands.Bot):
         if "is this good" in message.content.lower() or "is this true" in message.content.lower():
             await message.channel.send(random.choice(_GOOD_OPTIONS), mention_author=True)
 
-        if message.author.id == gargle.RYAN_DC_ID:
-            if "fire react" in message.content.lower():
-                await message.channel.send(f"{message.author.mention} {random.choice(_RYAN_STFU)}")
-                await message.delete()
+        ryancoin: RyancoinCog = self.get_cog('RyancoinCog')
+        if ryancoin is not None:
+            await ryancoin.ryancoin_message_check(message)
 
     async def on_reaction_add(self, reaction:dc.Reaction, user:dc.User):
-        if reaction.count != 1:
-            return
-        if user.id != gargle.RYAN_DC_ID:
-            return
+        ryancoin: RyancoinCog = self.get_cog('RyancoinCog')
+        if ryancoin is not None:
+            await ryancoin.ryancoin_react_check(reaction, user)
 
-        if reaction.emoji in gargle.RYAN_EMOJI_BANLIST or str(reaction.emoji) in gargle.RYAN_CUSTOM_EMOJI_BANLIST:
-            await reaction.message.remove_reaction(reaction.emoji, user)
-            await reaction.message.channel.send(f"{user.mention} {random.choice(_RYAN_STFU)}")
 
 intents = dc.Intents.default()
 intents.message_content = True
@@ -107,6 +103,7 @@ async def on_ready():
     #await bot.add_cog(DeadlockCog(bot))
     await bot.add_cog(DinnerCog(bot, 'misc/storage/dinner.json'))
     await bot.add_cog(KevinCog(bot))
+    await bot.add_cog(RyancoinCog(bot))
     print("Cogs initialized. Engaging setup hook...")
     await bot.setup_hook()
     print(f'{bot.user} ready.')
