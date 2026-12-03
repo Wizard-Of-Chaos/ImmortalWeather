@@ -82,13 +82,18 @@ class Bot(commands.Bot):
         if "is this good" in message.content.lower() or "is this true" in message.content.lower():
             await message.channel.send(random.choice(_GOOD_OPTIONS), mention_author=True)
 
+        if message.author == gargle.RYAN_DC_ID:
+            if "fire react" in message.content.lower():
+                await message.channel.send(f"{message.author.mention} {random.choice(_RYAN_STFU)}")
+                await message.delete()
+
     async def on_reaction_add(self, reaction:dc.Reaction, user:dc.User):
         if reaction.count != 1:
             return
         if user.id != gargle.RYAN_DC_ID:
             return
 
-        if reaction.emoji in gargle.RYAN_EMOJI_BANLIST or str(reaction.emoji) == "<:inversefire:1447437851062042706>" or str(reaction.emoji) == "<:InverseFire:1438949995158962217>":
+        if reaction.emoji in gargle.RYAN_EMOJI_BANLIST or str(reaction.emoji) in gargle.RYAN_CUSTOM_EMOJI_BANLIST:
             await reaction.message.remove_reaction(reaction.emoji, user)
             await reaction.message.channel.send(f"{user.mention} {random.choice(_RYAN_STFU)}")
 
