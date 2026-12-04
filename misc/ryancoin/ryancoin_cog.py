@@ -19,7 +19,7 @@ _RYAN_STFU:list[str] = [
 class RyancoinCog(commands.Cog):
     def __init__(self, bot):
         print("Initializing Ryancoin economy cog...")
-        self.bot = bot
+        self.bot: commands.Bot = bot
 
         self.bank_fname = "misc/storage/ryancoin_bank.json"
         self.template_fname = "misc/storage/ryan_daily_record_template.json"
@@ -181,6 +181,7 @@ class RyancoinCog(commands.Cog):
         else:
             await interaction.response.send_message(f"Transfer failed. You tried to send **{amount}** ryancoin and only have **{self.get_balance(interaction.user.id)}** ryancoin.")
 
+
     @ryancoin.command(
         name="ban",
         description="Ban an emoji from Ryan's reaction vocabulary."
@@ -203,6 +204,7 @@ class RyancoinCog(commands.Cog):
         self.save()
 
         await interaction.response.send_message(f"Ryan can no longer react with {emoji}. The price of banning an emoji is now **{self.get_emoteban_current_cost()}**, and Ryan reacts will cost **{self.get_ryancoin_current_cost()}**.")
+
 
     @ryancoin.command(
         name="unban",
@@ -230,3 +232,37 @@ class RyancoinCog(commands.Cog):
         self.save()
 
         await interaction.response.send_message(f"Ryan can once again react with {emoji}. The price of banning an emoji is now **{self.get_emoteban_current_cost()}**, and Ryan reacts will cost **{self.get_ryancoin_current_cost()}**.")
+
+
+    @ryancoin.command(
+        name="leaderboard",
+        description="See who the fat cats are."
+    )
+    async def show_leaderboard(self, interaction: dc.Interaction):
+        await interaction.response.defer(ephemeral=False, thinking=True)
+
+        customerlist: list[tuple[str, float]] = []
+        for key in list(self.ryanbank["customers"].keys()):
+            user: dc.User = await self.bot.fetch_user(int(key))
+            ryancoin: float = self.ryanbank["customers"][key]["ryancoin"]
+            if ryancoin <= 0.1:
+                continue
+
+            customerlist.append(
+                (user.name, ryancoin)
+            )
+
+        customerlist.sort(key=lambda customer: customer[1], reverse=True)
+        embed = dc.Embed(
+            title="Leaderboards",
+            color=dc.Color.yellow(),
+        )
+
+        count:int = 0
+        for customer in customerlist:
+            embed.add_field(name="", value=f"**{customer[0]}** | **{str(customer[1])}**", inline=False)
+            count += 1
+            if count >= 10:
+                break
+        
+        await interaction.followup.send(embed=embed)
