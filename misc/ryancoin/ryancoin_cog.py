@@ -171,7 +171,7 @@ class RyancoinCog(commands.Cog):
             Please direct any questions to the Ryancoin Federal Reserve.
             """
         )
-        await interaction.followup.send(embed=embed)
+        await interaction.response.send(embed=embed)
 
     @ryancoin.command(name="balance", description="Check your account.")
     async def balance(self, interaction: dc.Interaction):
