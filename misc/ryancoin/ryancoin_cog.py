@@ -61,6 +61,7 @@ class RyancoinCog(commands.Cog):
 
     def add_customer(self, id:int):
         self.ryanbank["customers"][str(id)] = self.customer_template
+        self.ryanbank["customers"][str(id)]["ryancoin"] = 0.0
         self.save()
 
 
@@ -154,6 +155,23 @@ class RyancoinCog(commands.Cog):
         name="ryancoin", 
         description="Ryancoin functionality."
     )
+
+    @ryancoin.command(name="help", description="What the hell is ryancoin?")
+    async def ryancoin_explanation(self, interaction: dc.Interaction):
+        embed = dc.Embed(
+            color=dc.Color.yellow(),
+        )
+        embed.add_field(
+            name="What Is Ryancoin?", value=f"""
+            **Ryancoin** is the response devised by the Ryancoin Federal Reserve to counteract fire-react depreciation.
+            Ryan **gains** 1 ryancoin whenever you react to his posts with a **fire react**, or another banned emote.
+            Ryan **spends** 2 ryancoin whenever he reacts to any other post with a banned emote. The author of the post gets 2 ryancoin.
+            Anyone may spend ryancoin to **restrict additional emotes** (and thereby raise ryancoin value).
+            Anyone may spend ryancoin to **unban emotes** (and thereby reduce ryancoin value).
+            Please direct any questions to the Ryancoin Federal Reserve.
+            """
+        )
+
 
     @ryancoin.command(name="balance", description="Check your account.")
     async def balance(self, interaction: dc.Interaction):
