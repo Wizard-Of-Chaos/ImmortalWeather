@@ -126,6 +126,8 @@ class RyancoinCog(commands.Cog):
             return
         if user.id != gargle.RYAN_DC_ID:
             return
+        if user.id == self.bot.user.id:
+            return
 
         if str(reaction.emoji) in self.get_banned_emotes():
             if self.get_ryan_balance() >= self.get_ryancoin_current_cost():
@@ -190,6 +192,12 @@ class RyancoinCog(commands.Cog):
     @app_commands.describe(member="User to send ryancoin to.")
     @app_commands.describe(amount="Amount of ryancoin to send.")
     async def transfer(self, interaction: dc.Interaction, member: dc.Member, amount: int):
+        if member.id == self.bot.user.id:
+            await interaction.response.send_message(f"Tips should properly go to the bot author.")
+            return
+        if member.id == interaction.user.id:
+            await interaction.response.send_message(f"Yes, you're very funny.")
+            return
         if amount <= 0:
             await interaction.response.send_message(f"Successfully sent **0** ryancoin to {member.name}. Yes, you're very clever.")
             return
