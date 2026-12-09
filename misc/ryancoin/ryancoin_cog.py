@@ -126,12 +126,15 @@ class RyancoinCog(commands.Cog):
             return
         if user.id != gargle.RYAN_DC_ID:
             return
-        if user.id == self.bot.user.id:
+        if reaction.message.author.id == self.bot.user.id:
             return
 
         if str(reaction.emoji) in self.get_banned_emotes():
             if self.get_ryan_balance() >= self.get_ryancoin_current_cost():
-                self.transfer_funds(gargle.RYAN_DC_ID, reaction.message.author.id, self.get_ryancoin_current_cost())
+                if reaction.message.author.id == self.bot.user.id:
+                    self.transfer_funds(gargle.RYAN_DC_ID, 125433170047795200, self.get_ryancoin_current_cost())
+                else:
+                    self.transfer_funds(gargle.RYAN_DC_ID, reaction.message.author.id, self.get_ryancoin_current_cost())
                 await reaction.message.add_reaction("🪙")
                 return
 
