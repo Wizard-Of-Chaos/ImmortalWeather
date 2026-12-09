@@ -3,6 +3,7 @@ import json
 from discord.ext import commands
 from discord import app_commands
 import random
+from yfinance import Ticker
 
 import gargoyle_consts as gargle
 
@@ -114,6 +115,73 @@ class RyancoinCog(commands.Cog):
     def get_emoteban_current_cost(self) -> float:
         return self.ryanbank["ryancoin_emote_ban_cost"]
 
+
+    def get_current_usd_ratio(self) -> float:
+        return self.ryanbank["ryancoin_to_usd_ratio"]
+
+
+    def _stock_ticker_real(self, ticker:str) -> bool:
+        stock_ticker = Ticker(ticker)
+        info = None
+        try:
+            info = stock_ticker.info
+            current_price = stock_ticker.info["currentPrice"]
+        except:
+            return False
+        return True
+
+
+    def _stock_ticker_price(self, ticker:str) -> float:
+        if not self._stock_ticker_real(ticker):
+            return 0.0
+
+        return Ticker(ticker).info["currentPrice"]
+
+
+    def _convert_to_ryancoin(self, usd:float) -> float:
+        return round(usd / self.get_current_usd_ratio(), 2)
+
+
+    def _convert_from_ryancoin(self, ryan:float) -> float:
+        return round(ryan * self.get_current_usd_ratio(), 2)
+
+
+    def add_stocks_to_portfolio(self, id:int, ticker:str, amount:int):
+        if not self._customer_exists(id):
+            return
+        if not self._stock_ticker_real(ticker):
+            return
+        
+        if ticker in self.ryanbank["customers"][str(id)]["portfolio"]:
+            self.ryanbank["customers"][str(id)]["portfolio"][ticker] += amount
+        else:
+            self.ryanbank["customers"][str(id)]["portfolio"][ticker] = amount
+        self.save()
+
+
+    def sell_stocks_from_portfolio(self, id:int, ticker:str, amount:int):
+        if not self._customer_exists(id):
+            return
+        if not self._stock_ticker_real(ticker):
+            return
+        if ticker not in self.ryanbank["customers"][str(id)]["portfolio"]:
+            return
+        if self.ryanbank["customers"][str(id)]["portfolio"][ticker] < amount:
+            return
+
+        self.ryanbank["customers"][str(id)]["portfolio"][ticker] -= amount
+
+        if self.ryanbank["customers"][str(id)]["portfolio"][ticker] == 0:
+            self.ryanbank["customers"][str(id)]["portfolio"].pop(ticker)
+
+        self.save()
+
+    
+    def view_portfolio(self, id:int) -> dict:
+        if not self._customer_exists(id):
+            return None
+        return self.ryanbank["customers"][str(id)]["portfolio"]
+    
 
     async def ryancoin_react_check(self, reaction:dc.Reaction, user:dc.User):
         if reaction.message.author.id == gargle.RYAN_DC_ID:
@@ -230,6 +298,7 @@ class RyancoinCog(commands.Cog):
         self.ryanbank["banned_emotes"].append(str(emoji))
         self.ryanbank["ryancoin_react_cost"] += self.ryanbank["ryancoin_react_scaling_cost"]
         self.ryanbank["ryancoin_emote_ban_cost"] += self.ryanbank["ryancoin_emote_scaling_cost"]
+        self.ryanbank["ryancoin_to_usd_ratio"] -= self.ryanbank["ryancoin_usd_scaling_cost"]
         self.save()
 
         await interaction.response.send_message(f"Ryan can no longer react with {emoji}. The price of banning an emoji is now **{self.get_emoteban_current_cost()}**, and Ryan reacts will cost **{self.get_ryancoin_current_cost()}**.")
@@ -258,6 +327,7 @@ class RyancoinCog(commands.Cog):
         self.ryanbank["banned_emotes"].remove(str(emoji))
         self.ryanbank["ryancoin_react_cost"] -= self.ryanbank["ryancoin_react_scaling_cost"]
         self.ryanbank["ryancoin_emote_ban_cost"] -= self.ryanbank["ryancoin_emote_scaling_cost"]
+        self.ryanbank["ryancoin_to_usd_ratio"] += self.ryanbank["ryancoin_usd_scaling_cost"]
         self.save()
 
         await interaction.response.send_message(f"Ryan can once again react with {emoji}. The price of banning an emoji is now **{self.get_emoteban_current_cost()}**, and Ryan reacts will cost **{self.get_ryancoin_current_cost()}**.")
@@ -295,3 +365,112 @@ class RyancoinCog(commands.Cog):
                 break
         
         await interaction.followup.send(embed=embed)
+
+
+    @ryancoin.command(
+        name="ticker",
+        description="Get stock ticker price."
+    )
+    async def get_stock_ticker(self, interaction: dc.Interaction, ticker:str):
+        await interaction.response.defer(ephemeral=False, thinking=True)
+        if not self._stock_ticker_real(ticker):
+            await interaction.followup.send(f"{ticker} does not appear to be a real ticker.")
+            return
+        
+        stock_ticker = Ticker(ticker)
+        price_usd: float = stock_ticker.info["currentPrice"]
+        price_ryan: float = self._convert_to_ryancoin(price_usd)
+        embed = dc.Embed(
+            title="",
+            color=dc.Color.yellow(),
+        )
+        embed.add_field(name=f"{ticker}",value=f"Current price: {price_ryan} ryancoin ({price_usd} USD)")
+        await interaction.followup.send(embed=embed)
+
+
+    @ryancoin.command(
+        name="portfolio",
+        description="View your stock portfolio."
+    )
+    async def view_user_portfolio(self, interaction: dc.Interaction):
+        if not self._customer_exists(interaction.user.id):
+            await interaction.response.send_message(f"You don't have a ryancoin account yet. Get ryancoin transferred from someone first.")
+            return
+
+        portfolio = self.view_portfolio(interaction.user.id)
+
+        embed = dc.Embed(
+            title="Portfolio",
+            color=dc.Color.yellow(),
+        )
+        for key in portfolio:
+            embed.add_field(name="", value=f"**{key}**: {portfolio[key]} shares", inline=False)
+
+        await interaction.response.send_message(embed=embed)
+
+
+    @ryancoin.command(
+        name="buy_stock",
+        description="Purchase stocks with ryancoin."
+    )
+    @app_commands.describe(ticker="Stock ticker in question (e.g. MSFT).")
+    @app_commands.describe(amount="Amount to purchase (integer).")
+    async def buy_ryancoin_stocks(self, interaction: dc.Interaction, ticker:str, amount:int):
+        await interaction.response.defer(ephemeral=False, thinking=True)
+        if not self._stock_ticker_real(ticker):
+            await interaction.followup.send(f"{ticker} does not appear to be a real ticker.")
+            return
+
+        if amount <= 0:
+            await interaction.followup.send(f"Cute.")
+            return
+
+        price:float = self._stock_ticker_price(ticker)
+        total_cost:float = self._convert_to_ryancoin(price * amount)
+        balance = self.get_balance(interaction.user.id)
+
+        if balance < total_cost:
+            await interaction.followup.send(f"You are too poor to purchase this stock (**{amount} {ticker}** at **{self._convert_to_ryancoin(price)}** = **{total_cost}**, your balance: **{balance}**).")
+            return
+
+        self.spend_funds(interaction.user.id, total_cost)
+        self.add_stocks_to_portfolio(interaction.user.id, ticker, amount)
+
+        await interaction.followup.send(f"Purchased {amount} shares of {ticker} at **{self._convert_to_ryancoin(price)}** (total cost: **{total_cost}**).")
+
+    @ryancoin.command(
+        name="sell_stock",
+        description="Sell stocks for ryancoin."
+    )
+    @app_commands.describe(ticker="Stock ticker in question (e.g. MSFT).")
+    @app_commands.describe(amount="Amount to sell (integer).")
+    async def sell_ryancoin_stocks(self, interaction: dc.Interaction, ticker:str, amount:int):
+        await interaction.response.defer(ephemeral=False, thinking=True)
+        if not self._stock_ticker_real(ticker):
+            await interaction.followup.send(f"{ticker} does not appear to be a real ticker.")
+            return
+        
+        if amount <= 0:
+            await interaction.followup.send(f"Cute.")
+            return
+        
+        if not self._customer_exists(interaction.user.id):
+            await interaction.followup.send(f"You don't have a ryancoin account yet. Get ryancoin transferred from someone first.")
+            return
+
+        portfolio = self.view_portfolio(interaction.user.id)
+        if ticker not in portfolio:
+            await interaction.followup.send(f"You don't have any {ticker} to sell.")
+            return
+
+        if portfolio[ticker] < amount:
+            await interaction.followup.send(f"You don't have that much {ticker} to sell (have **{portfolio[ticker]}**, tried to sell **{amount}**).")
+            return
+
+        price:float = self._stock_ticker_price(ticker)
+        total_cost:float = self._convert_to_ryancoin(price * amount)
+
+        self.sell_stocks_from_portfolio(interaction.user.id, ticker, amount)
+        self.add_funds(interaction.user.id, total_cost)
+
+        await interaction.followup.send(f"Sold {amount} {ticker} for {total_cost} ryancoin.")

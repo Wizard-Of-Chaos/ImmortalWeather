@@ -3,6 +3,8 @@
     "ryancoin_emote_ban_cost": 500.0,
     "ryancoin_react_scaling_cost": 0.25,
     "ryancoin_emote_scaling_cost": 100.0,
+    "ryancoin_to_usd_ratio": 100.0,
+    "ryancoin_usd_scaling_cost": 10.0,
     "ryan_dailies": [],
     "banned_emotes": [
         "\ud83d\udd25",
@@ -16,19 +18,19 @@
     "customers": {
         "338881173268987904": {
             "ryancoin": 0.0,
-            "portfolio": []
+            "portfolio": {}
         },
         "125433170047795200": {
             "ryancoin": 0.0,
-            "portfolio": []
+            "portfolio": {}
         },
         "144608604610232320": {
             "ryancoin": 0.0,
-            "portfolio": []
+            "portfolio": {}
         },
         "643534536734670858": {
             "ryancoin": 0.0,
-            "portfolio": []
+            "portfolio": {}
         }
     }
 }
