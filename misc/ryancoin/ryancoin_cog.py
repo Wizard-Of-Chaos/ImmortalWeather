@@ -97,7 +97,7 @@ class RyancoinCog(commands.Cog):
         if not self._customer_exists(id):
             return 0.0
         
-        return self.ryanbank["customers"][str(id)]["ryancoin"]
+        return round(self.ryanbank["customers"][str(id)]["ryancoin"], 2)
 
 
     def get_ryan_balance(self) -> float:
