@@ -408,7 +408,8 @@ class RyancoinCog(commands.Cog):
 
         for key in portfolio:
             value = self._convert_to_ryancoin(self._stock_ticker_price(key)) * portfolio[key]
-            embed.add_field(name="", value=f"**{key}**: {portfolio[key]} shares ({value} ryancoin)", inline=False)
+            total_value += value
+            embed.add_field(name="", value=f"**{key}**: {portfolio[key]} shares ({round(value, 2)} ryancoin)", inline=False)
         embed.add_field(name="Total Value", value=f"{total_value} ryancoin")
         await interaction.followup.send(embed=embed)
 
