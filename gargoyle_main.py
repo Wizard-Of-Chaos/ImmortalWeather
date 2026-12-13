@@ -76,6 +76,8 @@ class Bot(commands.Bot):
         if not is_test_acct:
             self.tree.copy_global_to(guild=dc.Object(id=488537187374333962))
             await self.tree.sync(guild=dc.Object(id=488537187374333962))
+            self.tree.copy_global_to(guild=dc.Object(id=1212451518658379797))
+            await self.tree.sync(guild=1212451518658379797)
     
     async def on_message(self, message:dc.Message):
         if message.author == self.user:
