@@ -422,26 +422,27 @@ class RyancoinCog(commands.Cog):
     @app_commands.describe(amount="Amount to purchase (integer).")
     async def buy_ryancoin_stocks(self, interaction: dc.Interaction, ticker:str, amount:int):
         await interaction.response.defer(ephemeral=False, thinking=True)
-        if not self._stock_ticker_real(ticker.upper()):
-            await interaction.followup.send(f"{ticker.upper()} does not appear to be a real ticker.")
+        formatted_ticker = ticker.upper()
+        if not self._stock_ticker_real(formatted_ticker):
+            await interaction.followup.send(f"{formatted_ticker} does not appear to be a real ticker.")
             return
 
         if amount <= 0:
             await interaction.followup.send(f"Cute.")
             return
 
-        price:float = self._stock_ticker_price(ticker.upper())
+        price:float = self._stock_ticker_price(formatted_ticker)
         total_cost:float = self._convert_to_ryancoin(price * amount)
         balance = self.get_balance(interaction.user.id)
 
         if balance < total_cost:
-            await interaction.followup.send(f"You are too poor to purchase this stock (**{amount} {ticker.upper()}** at **{self._convert_to_ryancoin(price)}** = **{total_cost}**, your balance: **{balance}**).")
+            await interaction.followup.send(f"You are too poor to purchase this stock (**{amount} {formatted_ticker}** at **{self._convert_to_ryancoin(price)}** = **{total_cost}**, your balance: **{balance}**).")
             return
 
         self.spend_funds(interaction.user.id, total_cost)
-        self.add_stocks_to_portfolio(interaction.user.id, ticker.upper(), amount)
+        self.add_stocks_to_portfolio(interaction.user.id, formatted_ticker, amount)
 
-        await interaction.followup.send(f"Purchased {amount} shares of {ticker.upper()} at **{self._convert_to_ryancoin(price)}** (total cost: **{total_cost}**).")
+        await interaction.followup.send(f"Purchased {amount} shares of {formatted_ticker} at **{self._convert_to_ryancoin(price)}** (total cost: **{total_cost}**).")
 
     @ryancoin.command(
         name="sell_stock",
@@ -451,8 +452,10 @@ class RyancoinCog(commands.Cog):
     @app_commands.describe(amount="Amount to sell (integer).")
     async def sell_ryancoin_stocks(self, interaction: dc.Interaction, ticker:str, amount:int):
         await interaction.response.defer(ephemeral=False, thinking=True)
-        if not self._stock_ticker_real(ticker.upper()):
-            await interaction.followup.send(f"{ticker.upper()} does not appear to be a real ticker.")
+        formatted_ticker = ticker.upper()
+
+        if not self._stock_ticker_real(formatted_ticker):
+            await interaction.followup.send(f"{formatted_ticker} does not appear to be a real ticker.")
             return
         
         if amount <= 0:
@@ -464,18 +467,18 @@ class RyancoinCog(commands.Cog):
             return
 
         portfolio = self.view_portfolio(interaction.user.id)
-        if ticker.upper() not in portfolio:
-            await interaction.followup.send(f"You don't have any {ticker.upper()} to sell.")
+        if formatted_ticker not in portfolio:
+            await interaction.followup.send(f"You don't have any {formatted_ticker} to sell.")
             return
 
-        if portfolio[ticker] < amount:
-            await interaction.followup.send(f"You don't have that much {ticker.upper()} to sell (have **{portfolio[ticker.upper()]}**, tried to sell **{amount}**).")
+        if portfolio[formatted_ticker] < amount:
+            await interaction.followup.send(f"You don't have that much {formatted_ticker} to sell (have **{portfolio[formatted_ticker]}**, tried to sell **{amount}**).")
             return
 
-        price:float = self._stock_ticker_price(ticker)
+        price:float = self._stock_ticker_price(formatted_ticker)
         total_cost:float = self._convert_to_ryancoin(price * amount)
 
-        self.sell_stocks_from_portfolio(interaction.user.id, ticker.upper(), amount)
+        self.sell_stocks_from_portfolio(interaction.user.id, formatted_ticker, amount)
         self.add_funds(interaction.user.id, total_cost)
 
-        await interaction.followup.send(f"Sold {amount} {ticker.upper()} for {total_cost} ryancoin.")
+        await interaction.followup.send(f"Sold {amount} {formatted_ticker} for {total_cost} ryancoin.")
